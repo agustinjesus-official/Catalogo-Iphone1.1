@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de iPhones - Celular.hoy</title>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #030712;
+            --bg-secondary: #0b1329;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #1f2937;
+            --success: #10b981;
+            --card-bg: #111827;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.04) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* MARCA DE AGUA EN EL FONDO */
+        body::before {
+            content: "celular.hoy";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 8vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.015);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            letter-spacing: -2px;
+        }
+
+        .catalog-container {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(to right, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-sub {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* BARRA DE BÚSQUEDA Y FILTRO */
+        .search-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            background: rgba(11, 19, 41, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 14px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* LISTA DE TARJETAS DE EQUIPOS */
+        .products-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .product-card {
+            background: rgba(11, 19, 41, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .model-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .ref-badge {
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .specs-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .spec-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .spec-tag i {
+            color: var(--accent);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .price-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .price-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .buy-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .buy-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            background: rgba(11, 19, 41, 0.5);
+            border-radius: 18px;
+            border: 1px dashed var(--border);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="catalog-container">
+    <header>
+        <span class="brand-sub">celular.hoy</span>
+        <h1>Equipos Disponibles</h1>
+        <p>Catálogo en tiempo real con stock de técnicos y particulares</p>
+    </header>
+
+    <!-- BUSCADOR ÚNICO -->
+    <div class="search-box">
+        <i data-lucide="search" style="width: 20px; height: 20px;"></i>
+        <input type="text" id="searchInput" placeholder="Buscar por modelo o código de ref (ej: #i11)..." onkeyup="filterProducts()">
+    </div>
+
+    <!-- LISTA DE PRODUCTOS (Se llena dinámicamente) -->
+    <div class="products-grid" id="productsGrid">
+        
+        <!-- Aquí se inyectarán las tarjetas desde JavaScript. 
+             Mantenemos un esqueleto de carga inicial -->
+        <div class="no-results" id="loadingState" style="display: block; border-style: none;">
+            <i data-lucide="loader-2" class="lucide-spin" style="width: 24px; height: 24px; margin-bottom: 10px; opacity: 0.5;"></i><br>
+            Buscando equipos disponibles...
+        </div>
+
+    </div>
+
+    <!-- MENSAJE DE SIN RESULTADOS -->
+    <div class="no-results" id="noResults">
+        No encontramos ningún equipo que coincida con tu búsqueda. Intentá con otro modelo o verificá el código de referencia.
+    </div>
+</div>
+
+<script>
+    // URL DEL GOOGLE APPS SCRIPT (Reemplazar con la nueva URL implementada)
+    const URL_APPS_SCRIPT_GET = "https://script.google.com/macros/s/AKfycby_ERvfhfHRkyZDwY4kkZEgN6kaef_e7AtXqqJgDnwSbZ7EOFlmJvS19Vxbz6GYPAkQTA/exec";
+
+    // Inicializar Iconos de Lucide
+    lucide.createIcons();
+    
+    let allProducts = [];
+
+    // Función para obtener productos del Sheet
+    async function loadProducts() {
+        const grid = document.getElementById('productsGrid');
+        const loading = document.getElementById('loadingState');
+        const noResults = document.getElementById('noResults');
+        
+        if (URL_APPS_SCRIPT_GET === "TU_URL_DE_APPS_SCRIPT_AQUI") {
+            loading.innerHTML = "Por favor configura TU_URL_DE_APPS_SCRIPT_AQUI en el código HTML.";
+            return;
+        }
+
+        try {
+            const response = await fetch(URL_APPS_SCRIPT_GET);
+            const result = await response.json();
+            
+            loading.style.display = 'none';
+
+            if (result.status === "success" && result.data.length > 0) {
+                allProducts = result.data;
+                renderProducts(allProducts);
+            } else {
+                noResults.style.display = 'block';
+                noResults.innerText = "No hay equipos disponibles en este momento.";
+            }
+        } catch (error) {
+            console.error("Error al cargar productos:", error);
+            loading.innerHTML = "Hubo un error de conexión al cargar el catálogo.";
+        }
+    }
+
+    // Función para dibujar las tarjetas en el HTML respetando el formato original
+    function renderProducts(products) {
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = ""; // Limpiar grid
+        
+        products.forEach(p => {
+            // Generar string de búsqueda
+            const searchString = `${p.modeloCapacidad.toLowerCase()} ${p.ref.toLowerCase()}`;
+            
+            // Asumimos un margen de ganancia o que el precio ya está listo.
+            const finalPrice = p.precio; 
+            
+            // Extraer info de capacidad y modelo si es necesario, o usar directo
+            const modeloCapacidad = p.modeloCapacidad;
+            const ref = p.ref;
+            const detalles = p.detalles;
+            
+            const card = document.createElement('div');
+            card.className = "product-card";
+            card.setAttribute("data-search", searchString);
+            
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="model-title">${modeloCapacidad}</div>
+                    <div class="ref-badge">${ref}</div>
+                </div>
+                <div class="specs-row">
+                    <div class="spec-tag"><i data-lucide="check-circle" style="width:14px;height:14px;"></i> ${detalles}</div>
+                    <div class="spec-tag"><i data-lucide="camera" style="width:14px;height:14px;"></i> <a href="${p.fotoFrontal}" target="_blank" style="color:var(--text-muted);text-decoration:underline;">Ver Foto Frontal</a></div>
+                    <div class="spec-tag"><i data-lucide="camera" style="width:14px;height:14px;"></i> <a href="${p.fotoTrasera}" target="_blank" style="color:var(--text-muted);text-decoration:underline;">Ver Foto Trasera</a></div>
+                </div>
+                <div class="card-footer">
+                    <div class="price-container">
+                        <span class="price-label">Precio Final</span>
+                        <span class="price-value">u$s ${finalPrice}</span>
+                    </div>
+                    <a href="https://wa.me/5493425555555?text=Hola!%20Me%20interesa%20el%20equipo%20${encodeURIComponent(modeloCapacidad)}%20con%20Ref:%20${encodeURIComponent(ref)}.%20¿Sigue%20disponible?" target="_blank" class="buy-btn">
+                        <i data-lucide="message-circle" style="width:16px;height:16px;"></i> Comprar
+                    </a>
+                </div>
+            `;
+            
+            grid.appendChild(card);
+        });
+        
+        // Re-inicializar iconos para los elementos creados dinámicamente
+        lucide.createIcons();
+    }
+
+    // Función de filtrado interactiva
+    function filterProducts() {
+        const input = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.getElementsByClassName('product-card');
+        const noResults = document.getElementById('noResults');
+        let visibleCount = 0;
+
+        for (let i = 0; i < cards.length; i++) {
+            const searchText = cards[i].getAttribute('data-search');
+            if (searchText.includes(input)) {
+                cards[i].style.display = 'flex';
+                visibleCount++;
+            } else {
+                cards[i].style.display = 'none';
+            }
+        }
+
+        if (visibleCount === 0) {
+            noResults.style.display = 'block';
+            noResults.innerText = "No encontramos ningún equipo que coincida con tu búsqueda. Intentá con otro modelo o verificá el código de referencia.";
+        } else {
+            noResults.style.display = 'none';
+        }
+    }
+    
+    // Cargar al iniciar
+    window.addEventListener('DOMContentLoaded', loadProducts);
+</script>
+
+</body>
+</html>
